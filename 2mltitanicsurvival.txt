@@ -1,0 +1,74 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+import os
+import sys  # to exit if file not found
+
+# Set your local CSV file path
+file_path = "titanic.csv"  # <-- make sure this path is correct
+
+# Load dataset
+if not os.path.exists(file_path):
+    print("File not found! Please check the path.")
+    sys.exit()  # Stop execution if file not found
+else:
+    print("Loading Titanic dataset...")
+    data = pd.read_csv(file_path)
+
+# Features to use
+features = ['Pclass', 'Sex', 'Age', 'SibSp', 'Parch', 'Fare', 'Embarked']
+
+# Handle missing values
+data['Age'] = data['Age'].fillna(data['Age'].median())
+data['Embarked'] = data['Embarked'].fillna(data['Embarked'].mode()[0])
+
+# Convert categorical features to numeric
+data['Sex'] = data['Sex'].map({'male': 0, 'female': 1})
+data['Embarked'] = data['Embarked'].map({'C': 0, 'Q': 1, 'S': 2})
+
+# Define X and y
+X = data[features]
+y = data['Survived']
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train Logistic Regression model
+model = LogisticRegression(max_iter=200)
+model.fit(X_train, y_train)
+
+# Predictions
+y_pred = model.predict(X_test)
+
+# Accuracy and evaluation
+accuracy = accuracy_score(y_test, y_pred)
+print(f"\nAccuracy: {accuracy:.4f}\n")
+print("Classification Report:\n", classification_report(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+# Feature importance
+coeff_df = pd.DataFrame({
+    'Feature': features,
+    'Coefficient': model.coef_[0]
+}).sort_values(by='Coefficient', ascending=False)
+
+print("\nFeature impact on survival (positive = more likely to survive):\n")
+print(coeff_df.to_string(index=False))
+
+# Optional: Plot feature importance
+plt.figure(figsize=(8,5))
+plt.barh(coeff_df['Feature'], coeff_df['Coefficient'])
+plt.xlabel('Coefficient')
+plt.title('Feature Impact on Titanic Survival')
+plt.show()
+
+
+pip install pandas numpy scikit-learn matplotlib
+
+
+pip3 install scikit-learn
+pip install scikit-learn
+pip install matplotlib numpy
+python mlpract.py

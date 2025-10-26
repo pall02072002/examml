@@ -1,0 +1,66 @@
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+import matplotlib.pyplot as plt
+
+# ✅ Local dataset path
+file_path = "adult.csv"
+
+# Column names (from UCI documentation)
+columns = [
+    'age', 'workclass', 'fnlwgt', 'education', 'education-num',
+    'marital-status', 'occupation', 'relationship', 'race', 'sex',
+    'capital-gain', 'capital-loss', 'hours-per-week', 'native-country', 'income'
+]
+
+# ✅ Load dataset from local path
+print("Loading dataset from local path...")
+data = pd.read_csv(file_path, names=columns, na_values=" ?", skipinitialspace=True)
+
+# Drop rows with missing values
+data.dropna(inplace=True)
+
+# Separate features and target
+X = data.drop('income', axis=1)
+y = data['income']
+
+# Convert categorical variables using one-hot encoding
+X = pd.get_dummies(X)
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train Decision Tree Classifier
+model = DecisionTreeClassifier(criterion='entropy', max_depth=5, random_state=42)
+model.fit(X_train, y_train)
+
+# Predictions
+y_pred = model.predict(X_test)
+
+# Metrics
+accuracy = accuracy_score(y_test, y_pred)
+cm = confusion_matrix(y_test, y_pred)
+report = classification_report(y_test, y_pred)
+
+print("\nAccuracy:", accuracy)
+print("\nConfusion Matrix:\n", cm)
+print("\nClassification Report:\n", report)
+
+# Plot Decision Tree
+plt.figure(figsize=(20, 10))
+plot_tree(model, feature_names=X.columns, class_names=model.classes_, filled=True, fontsize=8)
+plt.show()
+
+
+
+
+
+pip install pandas numpy scikit-learn matplotlib
+
+
+pip3 install scikit-learn
+pip install scikit-learn
+pip install matplotlib numpy
+python mlpract.py

@@ -1,0 +1,83 @@
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report
+
+# File in the same folder as this script
+file_path = "adult.csv"
+
+# Load dataset (assumes CSV already has headers)
+df = pd.read_csv(file_path, na_values=' ?', skipinitialspace=True)
+
+# Drop rows with missing data
+df.dropna(inplace=True)
+
+# Encode categorical features using Label Encoding
+label_encoders = {}
+categorical_cols = [
+    'workclass', 'education', 'marital-status', 'occupation', 
+    'relationship', 'race', 'sex', 'native-country'
+]
+
+for col in categorical_cols:
+    le = LabelEncoder()
+    df[col] = le.fit_transform(df[col])
+    label_encoders[col] = le
+
+# Encode target variable
+target_encoder = LabelEncoder()
+df['income'] = target_encoder.fit_transform(df['income'])
+
+# Separate features and target
+X = df.drop('income', axis=1)
+y = df['income']
+
+# Standardize features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Apply PCA for dimensionality reduction (retain 95% variance)
+pca = PCA(n_components=0.95, random_state=42)
+X_pca = pca.fit_transform(X_scaled)
+
+print(f"Original number of features: {X.shape[1]}")
+print(f"Reduced number of features after PCA: {X_pca.shape[1]}")
+
+# Split data into train and test sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X_pca, y, test_size=0.3, random_state=42, stratify=y
+)
+
+# Train Random Forest Classifier
+clf = RandomForestClassifier(n_estimators=100, random_state=42)
+clf.fit(X_train, y_train)
+
+# Make predictions
+y_pred = clf.predict(X_test)
+
+# Evaluate model performance
+accuracy = accuracy_score(y_test, y_pred)
+precision = precision_score(y_test, y_pred)
+recall = recall_score(y_test, y_pred)
+f1 = f1_score(y_test, y_pred)
+
+print("Model Performance after Dimensionality Reduction:")
+print(f"Accuracy: {accuracy:.4f}")
+print(f"Precision: {precision:.4f}")
+print(f"Recall: {recall:.4f}")
+print(f"F1 Score: {f1:.4f}")
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred, target_names=target_encoder.classes_))
+
+
+
+pip install pandas numpy scikit-learn matplotlib
+
+
+pip3 install scikit-learn
+pip install scikit-learn
+pip install matplotlib numpy
